@@ -1,0 +1,12 @@
+node_modules
+.next
+.env*
+!.env.example
+*.mp4
+*.wav
+*.mp3
+worker/out
+worker/cache
+test/*.log
+__pycache__
+.vercel

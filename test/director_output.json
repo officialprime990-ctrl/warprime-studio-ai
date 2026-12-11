@@ -1,0 +1,136 @@
+{
+  "model": "pollinations",
+  "secs": 16.709,
+  "screenplay": {
+    "title": "Before Dawn",
+    "logline": "In 1944 Burma, a Nigerian radio operator races to warn his platoon after intercepting a Japanese ambush plan.",
+    "style": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze",
+    "characters": [
+      {
+        "name": "Samuel Okoye",
+        "look": "Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar",
+        "voice": "Nigerian male, warm baritone, late 20s"
+      },
+      {
+        "name": "Corporal Adeyemi",
+        "look": "Nigerian man, 35, dark skin, sturdy build, broad face, short wavy hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, Lee-Enfield rifle, canvas map case",
+        "voice": "Nigerian male, gravelly, mid-30s"
+      }
+    ],
+    "setting": "Jungle track near the India-Burma frontier, 1944, in a rain-soaked British-led Nigerian Army patrol camp before dawn.",
+    "summary": "Samuel intercepts an enemy plan and races through the rain-soaked camp to alert his platoon. As he transmits from the ridge, Japanese troops appear across the track and turn a weapon toward him.",
+    "cliffhanger": "The weapon’s muzzle swings onto Samuel just as his warning cuts off.",
+    "shots": [
+      {
+        "idx": 0,
+        "duration": 6,
+        "shot_type": "extreme close-up",
+        "camera": "handheld snap push-in",
+        "action": "Samuel jerks awake as radio headphones crackle; his eyes widen, rain runs across his cheek, and a lamp flame gutters.",
+        "dialogue": "That’s an ambush route.",
+        "speaker": "Samuel Okoye",
+        "sound": "Radio static, hard rain, distant thunder",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. extreme close-up, camera: handheld snap push-in. Samuel jerks awake as radio headphones crackle; his eyes widen, rain runs across his cheek, and a lamp flame gutters. Characters (keep exactly): Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Samuel Okoye (Nigerian male, warm baritone, late 20s) speaks on camera, lips moving, saying: \"That’s an ambush route.\" Sound: Radio static, hard rain, distant thunder. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      },
+      {
+        "idx": 1,
+        "duration": 6,
+        "shot_type": "medium",
+        "camera": "tracking sideways",
+        "action": "Samuel hunches over the field radio, turns its tuning dial, and scribbles coordinates while tent canvas shudders in wind.",
+        "dialogue": "Repeat the crossing point.",
+        "speaker": "Samuel Okoye",
+        "sound": "Radio hiss, pencil scratch, canvas flapping",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. medium, camera: tracking sideways. Samuel hunches over the field radio, turns its tuning dial, and scribbles coordinates while tent canvas shudders in wind. Characters (keep exactly): Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Samuel Okoye (Nigerian male, warm baritone, late 20s) speaks on camera, lips moving, saying: \"Repeat the crossing point.\" Sound: Radio hiss, pencil scratch, canvas flapping. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      },
+      {
+        "idx": 2,
+        "duration": 6,
+        "shot_type": "over-the-shoulder",
+        "camera": "slow dolly toward receiver",
+        "action": "Through Samuel’s shoulder, the receiver needle jumps; he leans closer as a faint enemy voice breaks through the static.",
+        "dialogue": null,
+        "speaker": null,
+        "sound": "Crackling transmission, rain dripping from leaves",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. over-the-shoulder, camera: slow dolly toward receiver. Through Samuel’s shoulder, the receiver needle jumps; he leans closer as a faint enemy voice breaks through the static. Characters (keep exactly): Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Sound: Crackling transmission, rain dripping from leaves. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      },
+      {
+        "idx": 3,
+        "duration": 6,
+        "shot_type": "close-up",
+        "camera": "subtle orbit",
+        "action": "Samuel freezes, then presses one headphone tight, jaw clenching as the transmission names the platoon’s dawn route.",
+        "dialogue": "They know our route.",
+        "speaker": "Samuel Okoye",
+        "sound": "Muffled radio voice, low thunder",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. close-up, camera: subtle orbit. Samuel freezes, then presses one headphone tight, jaw clenching as the transmission names the platoon’s dawn route. Characters (keep exactly): Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Samuel Okoye (Nigerian male, warm baritone, late 20s) speaks on camera, lips moving, saying: \"They know our route.\" Sound: Muffled radio voice, low thunder. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      },
+      {
+        "idx": 4,
+        "duration": 6,
+        "shot_type": "wide",
+        "camera": "crane down through canopy",
+        "action": "The camera descends to the muddy camp as Samuel rushes from the radio tent and grabs Adeyemi’s sleeve.",
+        "dialogue": "Corporal, wake the platoon.",
+        "speaker": "Samuel Okoye",
+        "sound": "Boots splashing, rain, sleeping soldiers stirring",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. wide, camera: crane down through canopy. The camera descends to the muddy camp as Samuel rushes from the radio tent and grabs Adeyemi’s sleeve. Characters (keep exactly): Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Corporal Adeyemi: Nigerian man, 35, dark skin, sturdy build, broad face, short wavy hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, Lee-Enfield rifle, canvas map case Samuel Okoye (Nigerian male, warm baritone, late 20s) speaks on camera, lips moving, saying: \"Corporal, wake the platoon.\" Sound: Boots splashing, rain, sleeping soldiers stirring. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      },
+      {
+        "idx": 5,
+        "duration": 6,
+        "shot_type": "medium",
+        "camera": "handheld push-in",
+        "action": "Adeyemi rises, reaches for his rifle, and studies Samuel’s urgent face while men behind them scramble from blankets.",
+        "dialogue": "How many minutes?",
+        "speaker": "Corporal Adeyemi",
+        "sound": "Webbing buckles, rifle sling creak, rain",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. medium, camera: handheld push-in. Adeyemi rises, reaches for his rifle, and studies Samuel’s urgent face while men behind them scramble from blankets. Characters (keep exactly): Corporal Adeyemi: Nigerian man, 35, dark skin, sturdy build, broad face, short wavy hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, Lee-Enfield rifle, canvas map case Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Corporal Adeyemi (Nigerian male, gravelly, mid-30s) speaks on camera, lips moving, saying: \"How many minutes?\" Sound: Webbing buckles, rifle sling creak, rain. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      },
+      {
+        "idx": 6,
+        "duration": 6,
+        "shot_type": "POV",
+        "camera": "quick whip pan across camp",
+        "action": "Samuel points toward the dark track; Adeyemi turns, and soldiers grab rifles as a flare glows beyond the trees.",
+        "dialogue": "They’re moving now.",
+        "speaker": "Samuel Okoye",
+        "sound": "Flare hiss, shouted commands, distant engine",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. POV, camera: quick whip pan across camp. Samuel points toward the dark track; Adeyemi turns, and soldiers grab rifles as a flare glows beyond the trees. Characters (keep exactly): Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Corporal Adeyemi: Nigerian man, 35, dark skin, sturdy build, broad face, short wavy hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, Lee-Enfield rifle, canvas map case Samuel Okoye (Nigerian male, warm baritone, late 20s) speaks on camera, lips moving, saying: \"They’re moving now.\" Sound: Flare hiss, shouted commands, distant engine. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      },
+      {
+        "idx": 7,
+        "duration": 6,
+        "shot_type": "tracking wide",
+        "camera": "low tracking beside runners",
+        "action": "Samuel and Adeyemi sprint through mud toward the platoon, ducking branches as rain and flarelight streak across their uniforms.",
+        "dialogue": "Take the radio uphill!",
+        "speaker": "Corporal Adeyemi",
+        "sound": "Running boots, branches whipping, urgent calls",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. tracking wide, camera: low tracking beside runners. Samuel and Adeyemi sprint through mud toward the platoon, ducking branches as rain and flarelight streak across their uniforms. Characters (keep exactly): Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Corporal Adeyemi: Nigerian man, 35, dark skin, sturdy build, broad face, short wavy hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, Lee-Enfield rifle, canvas map case Corporal Adeyemi (Nigerian male, gravelly, mid-30s) speaks on camera, lips moving, saying: \"Take the radio uphill!\" Sound: Running boots, branches whipping, urgent calls. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      },
+      {
+        "idx": 8,
+        "duration": 6,
+        "shot_type": "aerial wide",
+        "camera": "rapid crane forward over canopy",
+        "action": "The camera surges over jungle treetops as Samuel climbs a slick ridge, clutching his radio pack beneath the brightening horizon.",
+        "dialogue": null,
+        "speaker": null,
+        "sound": "Wind in canopy, distant mechanical rumble",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. aerial wide, camera: rapid crane forward over canopy. The camera surges over jungle treetops as Samuel climbs a slick ridge, clutching his radio pack beneath the brightening horizon. Characters (keep exactly): Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Sound: Wind in canopy, distant mechanical rumble. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      },
+      {
+        "idx": 9,
+        "duration": 6,
+        "shot_type": "close-up",
+        "camera": "handheld whip down to radio",
+        "action": "Samuel drops behind a ridge and keys the radio; across the track, shadowy figures rise as a weapon barrel swings toward him.",
+        "dialogue": "Platoon, break contact—",
+        "speaker": "Samuel Okoye",
+        "sound": "Radio squeal, sudden metallic clank, jungle birds erupt",
+        "prompt": "1940s 35mm film grain, anamorphic lenses, muted jungle greens and amber, historically grounded WWII Burma, smoky moonlight and dawn haze, WWII epic, vertical 9:16 frame. close-up, camera: handheld whip down to radio. Samuel drops behind a ridge and keys the radio; across the track, shadowy figures rise as a weapon barrel swings toward him. Characters (keep exactly): Samuel Okoye: Nigerian man, 28, dark skin, lean build, long oval face, close-cropped hair; British Army khaki tropical uniform, 1st Nigerian Regiment insignia, webbing, headphones, radio pack, small cheek scar Samuel Okoye (Nigerian male, warm baritone, late 20s) speaks on camera, lips moving, saying: \"Platoon, break contact—\" Sound: Radio squeal, sudden metallic clank, jungle birds erupt. Realistic human motion, natural acting, no text, no subtitles, no still frames."
+      }
+    ]
+  }
+}

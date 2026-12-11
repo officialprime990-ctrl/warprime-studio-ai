@@ -1,0 +1,4 @@
+# Core (CPU is fine: HF Spaces engines + FFmpeg editing)
+gradio_client>=1.4
+edge-tts>=6.1
+huggingface_hub>=0.25

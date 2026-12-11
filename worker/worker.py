@@ -115,12 +115,18 @@ def pick_voice(desc: str | None):
 
 
 def tts(text, voice, out_mp3):
+    """Free Microsoft Edge neural voices. Retries without proxy env vars (some proxies break aiohttp)."""
     import edge_tts
 
     async def go():
         await edge_tts.Communicate(text, voice, rate="-5%").save(out_mp3)
 
-    asyncio.run(go())
+    try:
+        asyncio.run(go())
+    except Exception:
+        env = {k: v for k, v in os.environ.items() if "proxy" not in k.lower()}
+        code = ("import asyncio,edge_tts,sys;asyncio.run(edge_tts.Communicate(sys.argv[1],sys.argv[2],rate='-5%').save(sys.argv[3]))")
+        subprocess.run([sys.executable, "-c", code, text, voice, out_mp3], env=env, check=True, timeout=90)
     return out_mp3
 
 
@@ -211,7 +217,7 @@ def stitch(clips, out_path, workdir, subs=None, aspect="9:16"):
         size = 13 if aspect == "9:16" else 18
         vf = (f"subtitles={srt}:force_style='Fontname=DejaVu Sans,Fontsize={size},PrimaryColour=&H00FFFFFF,"
               f"OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=60'")
-    ff("-i", raw, "-vf", vf, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "libx264", "-preset", "medium",
+    ff("-i", raw, "-vf", vf, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:v", "libx264", "-preset", "medium",
        "-crf", "19", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_path)
     return out_path, durs
 

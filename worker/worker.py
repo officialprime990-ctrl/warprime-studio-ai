@@ -219,7 +219,7 @@ def stitch(clips, out_path, workdir, subs=None, aspect="9:16"):
     for c in clips:
         inputs += ["-i", c]
     if len(clips) == 1:
-        fc = "[0:v]null[v];[0:a]anull[a]"
+        fc = "[0:v]format=yuv420p[v];[0:a]anull[a]"
     else:
         v_parts, a_parts, offset = [], [], 0.0
         prev_v, prev_a = "[0:v]", "[0:a]"
@@ -228,21 +228,27 @@ def stitch(clips, out_path, workdir, subs=None, aspect="9:16"):
             v_parts.append(f"{prev_v}[{i}:v]xfade=transition=fade:duration={XFADE}:offset={offset:.3f}[v{i}]")
             a_parts.append(f"{prev_a}[{i}:a]acrossfade=d={XFADE}[a{i}]")
             prev_v, prev_a = f"[v{i}]", f"[a{i}]"
-        fc = ";".join(v_parts + a_parts) + f";{prev_v}null[v];{prev_a}anull[a]"
+        fc = ";".join(v_parts + a_parts) + f";{prev_v}format=yuv420p[v];{prev_a}anull[a]"
     raw = os.path.join(workdir, "edit_raw.mp4")
     ff(*inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium",
-       "-crf", "19", "-c:a", "aac", "-b:a", "192k", raw)
-    vf = "null"
+       "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", raw)
+    # Quality pass: upscale to 1080p class (lanczos), light denoise + sharpen. Then force a universally playable
+    # stream: H.264 High@4.2, yuv420p 8-bit, CFR 24, AAC-LC 48k stereo, moov at front (phones, WhatsApp, browsers, TVs).
+    up_w, up_h = (1080, 1920) if aspect == "9:16" else (1920, 1080)
+    vf = (f"scale={up_w}:{up_h}:flags=lanczos,hqdn3d=1.2:1.2:3:3,unsharp=5:5:0.6:5:5:0.0,"
+          f"fps={FPS},setsar=1,format=yuv420p")
     if subs:
         srt = os.path.join(workdir, "subs.srt")
         with open(srt, "w", encoding="utf-8") as f:
             for n, (a, b, text) in enumerate(subs, 1):
                 f.write(f"{n}\n{srt_time(a)} --> {srt_time(b)}\n{text}\n\n")
-        size = 13 if aspect == "9:16" else 18
-        vf = (f"subtitles={srt}:force_style='Fontname=DejaVu Sans,Fontsize={size},PrimaryColour=&H00FFFFFF,"
+        size = 13 if aspect == "9:16" else 18  # libass scales with frame height
+        vf += (f",subtitles={srt}:force_style='Fontname=DejaVu Sans,Fontsize={size},PrimaryColour=&H00FFFFFF,"
               f"OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=60'")
-    ff("-i", raw, "-vf", vf, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:v", "libx264", "-preset", "medium",
-       "-crf", "19", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out_path)
+    ff("-i", raw, "-vf", vf, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "2",
+       "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level:v", "4.2",
+       "-pix_fmt", "yuv420p", "-maxrate", "14M", "-bufsize", "28M", "-g", "48", "-r", str(FPS),
+       "-c:a", "aac", "-profile:a", "aac_low", "-b:a", "192k", "-movflags", "+faststart", "-tag:v", "avc1", out_path)
     return out_path, durs
 
 

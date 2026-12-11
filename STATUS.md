@@ -34,3 +34,8 @@ Secrets in place (values never printed): GitHub Actions secrets `WORKER_TOKEN`, 
 - No user login: stories tied to the browser.
 - Vercel Hobby is non-commercial.
 - Test rows: story `893cb1a9-…` (owner `hark-test`, 3-shot test) kept so the film stays viewable.
+
+## 2026-12-12 playback + quality fix
+- Bug: final MP4s were H.264 High 4:4:4 (yuv444p), which most phones, WhatsApp, Safari and TVs refuse to play. Fixed: final encode is now H.264 High@4.2, yuv420p, CFR 24, AAC-LC 48k stereo, faststart.
+- Quality: final pass upscales to 1080x1920 (1920x1080 landscape) with lanczos + light denoise + sharpen, CRF 17.
+- Test film bc55aeea re-encoded and replaced in storage.

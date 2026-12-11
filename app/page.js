@@ -233,7 +233,7 @@ export default function Home() {
 
               {f.final_url && (
                 <>
-                  <video className="player" src={f.final_url} controls playsInline style={{ aspectRatio: portrait ? "9/16" : "16/9" }} />
+                  <video className="player" src={f.final_url} controls playsInline preload="metadata" style={{ aspectRatio: portrait ? "9/16" : "16/9" }} />
                   <div className="row">
                     <a className="btn ghost" href={f.final_url} download target="_blank" rel="noreferrer">⬇ Download MP4</a>
                     <button className="btn next" disabled={busy} onClick={nextPart}>{busy ? "Writing next part…" : "▶ Next 60s"}</button>

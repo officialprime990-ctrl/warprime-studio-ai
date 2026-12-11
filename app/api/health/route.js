@@ -14,6 +14,7 @@ export async function GET() {
       ok: true,
       queued: count || 0,
       stale: stale || 0,
+      quota_until: (workers || []).map((w) => w.info?.quota_until).filter((q) => q && new Date(q).getTime() > now).sort().pop() || null,
       cloud_worker: !!process.env.GH_DISPATCH_TOKEN,
       workers_online: online.map((w) => ({ id: w.id, engines: w.info?.engines, gpu: w.info?.gpu, last_seen: w.last_seen })),
       director: process.env.GEMINI_API_KEY ? "gemini" : process.env.GROQ_API_KEY ? "groq" : "pollinations (keyless)",

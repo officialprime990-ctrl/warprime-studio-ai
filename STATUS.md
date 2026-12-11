@@ -1,33 +1,36 @@
-# STATUS — WarPrime Studio AI MVP (2026-12-11)
+# STATUS — WarPrime Studio AI (updated 2026-12-12 00:00 WAT)
 
 ## Live
-- App: https://warprime-studio-ai.vercel.app (Vercel project `warprime-studio-ai`, team officialprime990-6269, Hobby/free; auto-deploys on push to `main`)
+- App: https://warprime-studio-ai.vercel.app (Vercel project `warprime-studio-ai`, Hobby/free; auto-deploys on push to `main`)
 - Repo: https://github.com/officialprime990-ctrl/warprime-studio-ai (public)
-- Database: Supabase project `jnphcfxgziiznlohyyac` ("officialprime990-ctrl's Project", free). Tables `studio_stories`, `studio_films`, `studio_shots`, `studio_workers`, RPC `studio_claim_film`, public bucket `studio-media`.
-  A new project "warprime-studio-ai" could not be created: the free org already has its 2 active projects (Supabase `free_project_limit`). Everything is prefixed `studio_` so it sits safely beside the existing `wp_*` tables.
+- Database: Supabase project `jnphcfxgziiznlohyyac` (free). Tables `studio_*`, RPC `studio_claim_film`, public bucket `studio-media`.
+- **Cloud worker: GitHub Actions workflow `Render films (cloud worker)` (`.github/workflows/render.yml`)** — free, no PC needed.
 
-## Verified end to end (2026-12-11, 21:40–22:00 WAT)
+## How one tap becomes a film (phone only)
+Generate → Director writes 10 shots → film queued in Supabase → Vercel calls GitHub `workflow_dispatch` (`GH_DISPATCH_TOKEN`) → runner renders each shot on HF ZeroGPU Spaces with `HF_TOKEN` (account `officialprime9`) → FFmpeg edit → MP4 in Supabase → app plays it. Schedule fallback every 15 min.
+
+Secrets in place (values never printed): GitHub Actions secrets `WORKER_TOKEN`, `HF_TOKEN`; Vercel env `GH_DISPATCH_TOKEN` (fine-grained, this repo only, Actions R/W, expires 2027-12-11).
+
+## Verified end to end (2026-12-11, 23:42–23:49 WAT)
 | piece | result |
 |---|---|
-| Next.js build + Vercel deploy | ✅ READY, `/api/health` ok |
-| Director on Vercel (keyless Pollinations) | ✅ "Before First Light" — 10 shots, 60.0 s, 2-character bible, dialogue on most shots (sample: `test/director_output.json`) |
-| Supabase queue (story → film → shots, claim RPC, status updates) | ✅ |
-| Worker engine router + fallback + per-shot `engines_tried` | ✅ tried all 5 Space engines in order, each error recorded (`test/worker_real_engines.log`) |
-| Real AI clips from HF Spaces in the sandbox | ❌ blocked: every ZeroGPU Space answered "You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token" (sandbox shared IP, no HF token). 2 attempts, then stopped as instructed |
-| Signed upload → storage, conform, TTS voice + ambience on silent clips, dissolves, burned subtitles, loudnorm −14 LUFS, last-frame save, film `done` | ✅ with the explicit `selftest-pattern` engine (synthetic moving test card, never in the default order): `test/pipeline_selftest_3shots.mp4` (3 shots, 17.6 s, 720×1280, voice + ambience + subtitles) — this is a pipeline test, NOT an AI movie |
-| Local GPU engines (Kandinsky 6 / LTX-2.5 / Wan 2.2) | ⚠️ code written to the official diffusers APIs (Kandinsky6TI2VAPipeline, LTX2Pipeline, WanPipeline/WanImageToVideoPipeline) but not executed — sandbox has no GPU |
+| App → `workflow_dispatch` | ✅ `/api/generate` answered `cloud: {dispatched: true}`; run started within seconds |
+| Real AI clips on the Action with HF_TOKEN | ✅ 3/3 shots by **Kandinsky 6.0 Lite (space:kandinsky6-lite)**, native audio, 75 s / 71 s / 72 s per clip |
+| Final film | ✅ `test/real_ai_test.mp4` — 19.3 s, 720×1280, 24 fps, H.264 + AAC, burned subtitles, real motion (frame diff 16–30/255), Supabase `films/bc55aeea-…/final.mp4`. Whole run: ~5 min |
+| Full 60-s film "Night trench raid, 1944: two brothers in the same platoon" | ⏳ queued as "The Wire Between Us" (film `b7dc748e-b0c7-4e55-bc9f-c1662f42c588`, 10 shots). Daily quota was already used by the test → paused, resumes automatically |
 
-Test rows were deleted afterwards so the queue is empty.
+## Measured free capacity
+- HF free ZeroGPU quota ≈ **5 GPU-min per 24 h** (after 3 clips: "135s requested vs. 86s left. Try again in 23:53:43").
+- Per-clip reservations: Kandinsky 6 Lite 135 s, Wan 2.2 fast 105 s, LTX-2.3 112 s, LTX-2.5 224 s, Kandinsky 6 Pro 300 s.
+- ⇒ **3 Kandinsky-Lite clips/day ≈ 20 s of film/day**; a 60-s film ≈ 4 days, unattended.
+- When the quota is used up the worker marks the film "queued" with "resumes in about N h", records `quota_until` (shown by `/api/health`), and scheduled runs skip until then.
 
-## To get the first real movie
-1. Free Hugging Face account + read token (needs Prime's OK to create the account) → put it in Colab/Kaggle secrets as `HF_TOKEN`.
-2. Start the Colab notebook (or the PC worker). Press "Generate 60s Movie" in the app.
+## To go faster (Prime's choice)
+- HF PRO ($9/mo, 40 min/day ≈ 30 clips ≈ 3 films/day) — not bought.
+- Own NVIDIA PC ≥16 GB or Kaggle (30 free GPU h/week) worker: no HF quota.
+- Optional free `GEMINI_API_KEY` in Vercel for better screenplays.
 
-## Optional upgrades
-- `GEMINI_API_KEY` (free, aistudio.google.com) in Vercel → better, faster screenplays, no Pollinations 1-reply/45-s limit.
-- `GROQ_API_KEY` (free) → second fallback.
-
-## Known limits / next ideas
-- HF ZeroGPU free quota covers only a few clips/day per account; a PC GPU (≥16 GB) removes the limit.
-- No user login: stories are tied to the browser (localStorage id).
-- Vercel Hobby is non-commercial; move to another host before selling access.
+## Known limits
+- No user login: stories tied to the browser.
+- Vercel Hobby is non-commercial.
+- Test rows: story `893cb1a9-…` (owner `hark-test`, 3-shot test) kept so the film stays viewable.

@@ -9,7 +9,7 @@
 ## How it works
 
 ```
- Browser (Next.js on Vercel)                Supabase                     GPU worker (Colab / Kaggle / your NVIDIA PC)
+ Browser (Next.js on Vercel)                Supabase                     Worker (free GitHub Actions runner, or Colab / Kaggle / your NVIDIA PC)
  ───────────────────────────               ─────────                    ─────────────────────────────────────────────
  idea + 9:16/16:9 + genre  ──► Director ──► studio_stories               polls /api/worker/claim
                                 (LLM)       studio_films  (queued) ◄──── renders each shot with the engine router
@@ -36,6 +36,19 @@
    - A failed engine is recorded on the shot (`engines_tried`) and the next one is tried; the web app shows which engine made each shot.
    - Clips with no audio get **edge-tts dialogue** (voice picked from the character bible, e.g. Nigerian/British/American) + procedural war ambience (rumble, wind, artillery booms, gunfire) — the video itself is always a generated motion clip. There is **no still-image fallback**: a clip with fewer than 12 frames is rejected.
    - Editing: every shot is conformed to 720×1280 (9:16) or 1280×720 (16:9) at 24 fps, dissolved together (0.25 s), optional burned subtitles from the dialogue, loudness-normalised to −14 LUFS, uploaded; the last frame is saved and used as the first frame of **Next 60s**.
+
+## Free cloud worker (no PC needed) — default
+
+`.github/workflows/render.yml` turns a free GitHub-hosted runner into the render worker:
+
+1. You tap **Generate 60s Movie** on your phone → the Vercel API queues the film and immediately calls GitHub `workflow_dispatch` (env `GH_DISPATCH_TOKEN`, a fine-grained token limited to this repo with *Actions: read & write*).
+2. The runner (Ubuntu CPU, FFmpeg) runs `worker/worker.py --exit-when-empty --max-minutes 310`: claims queued films, renders every shot on the Hugging Face ZeroGPU Spaces **with the account's `HF_TOKEN`**, adds sound where needed, stitches, uploads the MP4 to Supabase, and exits when the queue is empty.
+3. Fallback: the same workflow runs every 15 min and exits in seconds when nothing is queued (or while the HF quota is known to be used up).
+
+Repo → Settings → Secrets and variables → Actions: secrets `WORKER_TOKEN`, `HF_TOKEN` (already set). Optional variables: `APP_URL`, `ENGINES`.
+Vercel env: `GH_DISPATCH_TOKEN` (already set). Public repo → Actions minutes are free.
+
+**Daily capacity (measured 2026-12-11, free HF account `officialprime9`):** the free ZeroGPU quota is about **5 GPU-minutes per 24 h**. Kandinsky 6 Lite reserves 135 s per clip and actually uses ~70–75 s, so the free account renders **3 clips (~20 s of film) per day**; a 10-shot 60-s film takes ~4 days and finishes by itself (the worker pauses, shows "resumes in about N h", and continues when the quota resets ~24 h after first use). HF PRO ($9/mo) gives 40 min/day ≈ 30 clips/day ≈ 3 films/day — only if Prime chooses to pay; nothing here pays.
 
 ## Run the GPU worker
 
@@ -79,13 +92,16 @@ For LTX-2.5 (≥32 GB VRAM, e.g. RTX 5090): accept the license at huggingface.co
 | `WAN_STEPS` | Wan denoising steps (default 30) |
 | `WORKER_ID`, `POLL_SECONDS`, `WORKER_OUT` | name shown in the app, poll interval, local output folder |
 | `--once` | render one film and exit |
+| `--exit-when-empty`, `--max-minutes N` | cloud-runner mode: stop when the queue is empty / before the time limit (film is handed back to the queue) |
+| `SPACE_TIMEOUT` | seconds to wait for one Space call (default 900) |
+| `WORKER_STATS` | jsonl file with one line per engine attempt (engine, seconds, quota) |
 
 ## Web app setup (already done for the live app)
 Vercel env vars: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `WORKER_TOKEN`; optional `GEMINI_API_KEY` (+`GEMINI_MODEL`), `GROQ_API_KEY` (+`GROQ_MODEL`). Run `supabase/schema.sql` once in the Supabase SQL editor. `npm install && npm run build`.
 Test the Director alone: `node scripts/test-director.mjs "your idea"`.
 
 ## Limits
-- Free ZeroGPU quota on HF Spaces is small (a few clips per day without a token, more with a free `HF_TOKEN`); a 60-s film needs 10 clips. Your own GPU has no quota.
+- Free ZeroGPU quota on HF Spaces: ~5 GPU-min / 24 h per free account = 3 Kandinsky clips a day (measured); a 60-s film needs 10 clips. Your own GPU has no quota.
 - All open models make ≤5-s clips; shots are 5–6 s (up to 30% gentle slow-motion to fill, never a freeze-frame).
 - Character consistency comes from the fixed character bible + the continuation frame; it is good, not perfect.
 - Stories are tied to the browser (no login yet).

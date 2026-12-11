@@ -42,9 +42,20 @@ POLL = int(os.environ.get("POLL_SECONDS", "15"))
 OUT = os.environ.get("WORKER_OUT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"))
 FPS = 24
 XFADE = 0.25  # seconds of dissolve between shots (most cuts read as hard cuts at this length)
+INFO = {}
 DEADLINE = None  # set by --max-minutes (cloud runners have a time limit)
 STATS = os.environ.get("WORKER_STATS")  # optional jsonl file: one line per shot attempt (engine, seconds)
 QUOTA_MSG = "Waiting for free Hugging Face GPU quota (it refills over the day). Rendering resumes automatically."
+
+
+def quota_wait_seconds(errors):
+    """Largest 'Try again in HH:MM:SS' found in ZeroGPU quota errors (0 if none)."""
+    import re
+    best = 0
+    for m in errors:
+        for h, mi, se in re.findall(r"[Tt]ry again in (\d+):(\d+):(\d+)", m or ""):
+            best = max(best, int(h) * 3600 + int(mi) * 60 + int(se))
+    return best
 
 
 class Pause(Exception):
@@ -302,8 +313,19 @@ def render_film(job):
                         pass
         if not raw and this_round and any(this_round):
             # at least one engine said "quota used up" and nothing worked: wait for the quota, don't fail the film
-            api("/api/worker/shot", {"shot_id": s["id"], "patch": {"status": "queued", "error": QUOTA_MSG, "engines_tried": tried[-12:]}})
-            raise Pause(QUOTA_MSG)
+            wait = quota_wait_seconds([t.get("error", "") for t in tried[-len(this_round):]])
+            msg = QUOTA_MSG
+            if wait:
+                until = time.time() + wait
+                INFO["quota_until"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(until))
+                msg = (f"Free Hugging Face GPU quota used up for today. Rendering resumes automatically in about "
+                       f"{wait // 3600} h {wait % 3600 // 60} min (quota resets {INFO['quota_until']}).")
+                try:
+                    api("/api/worker/heartbeat", {"worker": WORKER_ID, "info": INFO})
+                except Exception:
+                    pass
+            api("/api/worker/shot", {"shot_id": s["id"], "patch": {"status": "queued", "error": msg, "engines_tried": tried[-12:]}})
+            raise Pause(msg)
         if not raw:
             err = "All engines failed: " + " | ".join(f"{t['engine']}: {t.get('error', '')[:90]}" for t in tried if not t.get("ok"))
             api("/api/worker/shot", {"shot_id": s["id"], "patch": {"status": "failed", "error": err[:900], "engines_tried": tried,
@@ -357,6 +379,8 @@ def main():
         sys.exit("Set APP_URL and WORKER_TOKEN (see README).")
     os.makedirs(OUT, exist_ok=True)
     info = worker_info()
+    INFO.update(info)
+    info = INFO
     log(f"WarPrime worker {WORKER_ID} · {info}")
     if not info["engines"]:
         sys.exit("No engine available.")

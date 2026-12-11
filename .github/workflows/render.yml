@@ -35,7 +35,11 @@ jobs:
           set -e
           j=$(curl -fsS --max-time 60 "$APP_URL/api/health" || echo '{}')
           echo "$j"
-          n=$(echo "$j" | python3 -c "import sys,json;d=json.load(sys.stdin);print(int(d.get('queued',0))+int(d.get('stale',0)))" 2>/dev/null || echo 1)
+          n=$(echo "$j" | python3 -c "
+          import sys,json,datetime as dt
+          d=json.load(sys.stdin); q=d.get('quota_until')
+          wait = q and dt.datetime.fromisoformat(q.replace('Z','+00:00')) > dt.datetime.now(dt.timezone.utc)
+          print(0 if wait and '${{ github.event_name }}'=='schedule' else int(d.get('queued',0))+int(d.get('stale',0)))" 2>/dev/null || echo 1)
           echo "pending=$n" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.q.outputs.pending != '0'

@@ -1,0 +1,80 @@
+name: Render films (cloud worker)
+
+# Free cloud worker: a GitHub-hosted CPU runner renders queued films through the free
+# Hugging Face ZeroGPU Spaces (Kandinsky 6 / LTX / Wan) with the account's HF_TOKEN,
+# edits them with FFmpeg and uploads the MP4 to the app. Started by the app the moment a
+# film is queued (workflow_dispatch) and every 15 minutes as a fallback; exits fast when
+# the queue is empty.
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "why it was started"
+        required: false
+        default: "manual"
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+
+concurrency:
+  group: render-worker
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      APP_URL: ${{ vars.APP_URL || 'https://warprime-studio-ai.vercel.app' }}
+    steps:
+      - name: Anything to render?
+        id: q
+        run: |
+          set -e
+          j=$(curl -fsS --max-time 60 "$APP_URL/api/health" || echo '{}')
+          echo "$j"
+          n=$(echo "$j" | python3 -c "import sys,json;d=json.load(sys.stdin);print(int(d.get('queued',0))+int(d.get('stale',0)))" 2>/dev/null || echo 1)
+          echo "pending=$n" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.q.outputs.pending != '0'
+      - uses: actions/setup-python@v5
+        if: steps.q.outputs.pending != '0'
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: worker/requirements.txt
+      - name: Install FFmpeg + worker
+        if: steps.q.outputs.pending != '0'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          pip install -q -r worker/requirements.txt
+          ffmpeg -version | head -1
+      - name: Render queued films
+        if: steps.q.outputs.pending != '0'
+        env:
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          WORKER_ID: github-actions-cloud
+          ENGINES: ${{ vars.ENGINES || 'space:kandinsky6-lite,space:ltx25,space:kandinsky6-pro,space:ltx23,space:wan22-fast' }}
+          WORKER_STATS: ${{ runner.temp }}/render_stats.jsonl
+          WORKER_OUT: ${{ runner.temp }}/out
+          DISABLE_LOCAL: "1"
+          PYTHONUNBUFFERED: "1"
+        run: |
+          if [ -z "$WORKER_TOKEN" ]; then echo "::error::Repo secret WORKER_TOKEN is missing"; exit 1; fi
+          if [ -z "$HF_TOKEN" ]; then echo "::warning::Repo secret HF_TOKEN is missing - Spaces will hit the anonymous ZeroGPU limit"; fi
+          python worker/worker.py --exit-when-empty --max-minutes 310
+      - name: Render stats
+        if: always() && steps.q.outputs.pending != '0'
+        run: |
+          f="${{ runner.temp }}/render_stats.jsonl"
+          [ -f "$f" ] && cat "$f" || echo "no shots attempted"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.q.outputs.pending != '0'
+        with:
+          name: render-stats-${{ github.run_id }}
+          path: ${{ runner.temp }}/render_stats.jsonl
+          if-no-files-found: ignore
+          retention-days: 14

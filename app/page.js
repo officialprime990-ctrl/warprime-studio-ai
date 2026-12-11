@@ -165,7 +165,7 @@ export default function Home() {
           <small>by WarPrime Media &amp; Films</small>
         </div>
         <div className="row" style={{ marginTop: 0 }}>
-          <span className="pill"><i className={`dot ${online ? "on" : "off"}`} />{online ? `GPU worker online (${health.workers_online[0].gpu || "cpu"})` : "No GPU worker online"}</span>
+          <span className="pill"><i className={`dot ${online ? "on" : "off"}`} />{online ? (health.workers_online[0].id?.startsWith("github-actions") ? "Free cloud worker rendering" : `GPU worker online (${health.workers_online[0].gpu || "cpu"})`) : health?.cloud_worker ? "Free cloud worker on standby" : "No GPU worker online"}</span>
           {health && <span className="pill">Director: {health.director}</span>}
           {health && <span className="pill">Queue: {health.queued}</span>}
         </div>
@@ -223,7 +223,7 @@ export default function Home() {
               </div>
               <div className="bar"><i style={{ width: `${pct}%` }} /></div>
               <div className="hint">
-                {f.status === "queued" && (online ? "Waiting for the GPU worker to pick this up…" : "Queued. Start your GPU worker to render it.")}
+                {f.status === "queued" && (f.error ? f.error : online ? "Waiting for the worker to pick this up…" : health?.cloud_worker ? "Queued. The free cloud worker starts in about a minute…" : "Queued. The free cloud worker checks the queue every 15 minutes.")}
                 {f.status === "rendering" && `Rendering shots: ${doneShots}/${shots.length} done`}
                 {f.status === "stitching" && "Editing: stitching shots, mixing sound, normalising loudness…"}
                 {f.status === "done" && "Your 60-second film is ready."}

@@ -33,7 +33,7 @@ import traceback
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from engines import EngineError, Shot, engine_order, gpu_info, has_audio_stream, is_real_video, log, make_keyframe  # noqa: E402
+from engines import EngineError, QuotaError, Shot, engine_order, gpu_info, has_audio_stream, is_real_video, log, make_keyframe  # noqa: E402
 
 APP_URL = (os.environ.get("APP_URL") or "").rstrip("/")
 TOKEN = os.environ.get("WORKER_TOKEN") or ""
@@ -42,6 +42,19 @@ POLL = int(os.environ.get("POLL_SECONDS", "15"))
 OUT = os.environ.get("WORKER_OUT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"))
 FPS = 24
 XFADE = 0.25  # seconds of dissolve between shots (most cuts read as hard cuts at this length)
+DEADLINE = None  # set by --max-minutes (cloud runners have a time limit)
+STATS = os.environ.get("WORKER_STATS")  # optional jsonl file: one line per shot attempt (engine, seconds)
+QUOTA_MSG = "Waiting for free Hugging Face GPU quota (it refills over the day). Rendering resumes automatically."
+
+
+class Pause(Exception):
+    """Stop rendering for now and put the film back in the queue (quota used up / runner time up)."""
+
+
+def stat(**kw):
+    if STATS:
+        with open(STATS, "a") as f:
+            f.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **kw}) + "\n")
 
 
 # ---------------------------------------------------------------- API
@@ -250,8 +263,11 @@ def render_film(job):
             download(s["clip_url"], local_clip)
             conformed.append(local_clip)
             continue
+        if DEADLINE and time.time() > DEADLINE - 12 * 60:
+            raise Pause("runner time almost up; film handed to the next run")
         api("/api/worker/shot", {"shot_id": s["id"], "patch": {"status": "rendering", "error": None}})
         tried, ok_engine, raw = list(s.get("engines_tried") or []), None, None
+        this_round = []
         for eng in engine_order():
             if eng.needs_image and not shot.start_image:
                 try:
@@ -270,16 +286,24 @@ def render_film(job):
                     raise EngineError("engine returned a still/too-short clip; rejected")
                 raw, ok_engine = out, eng
                 tried.append({"engine": eng.name, "ok": True, "secs": round(time.time() - t0)})
+                stat(film=fid, shot=shot.idx, engine=eng.name, ok=True, secs=round(time.time() - t0, 1))
                 break
             except Exception as e:
                 msg = str(e)[:300]
                 log(f"shot {shot.idx + 1}: {eng.name} failed: {msg}")
                 tried.append({"engine": eng.name, "ok": False, "error": msg})
+                this_round.append(isinstance(e, QuotaError))
+                stat(film=fid, shot=shot.idx, engine=eng.name, ok=False, quota=isinstance(e, QuotaError),
+                     secs=round(time.time() - t0, 1), error=msg[:200])
                 if hasattr(eng, "unload") and getattr(eng, "pipe", None) is not None:
                     try:
                         eng.unload()
                     except Exception:
                         pass
+        if not raw and this_round and any(this_round):
+            # at least one engine said "quota used up" and nothing worked: wait for the quota, don't fail the film
+            api("/api/worker/shot", {"shot_id": s["id"], "patch": {"status": "queued", "error": QUOTA_MSG, "engines_tried": tried[-12:]}})
+            raise Pause(QUOTA_MSG)
         if not raw:
             err = "All engines failed: " + " | ".join(f"{t['engine']}: {t.get('error', '')[:90]}" for t in tried if not t.get("ok"))
             api("/api/worker/shot", {"shot_id": s["id"], "patch": {"status": "failed", "error": err[:900], "engines_tried": tried,
@@ -321,9 +345,14 @@ def render_film(job):
 
 
 def main():
+    global DEADLINE
     ap = argparse.ArgumentParser()
     ap.add_argument("--once", action="store_true", help="render at most one film, then exit")
+    ap.add_argument("--exit-when-empty", action="store_true", help="exit as soon as the queue is empty (cloud runner mode)")
+    ap.add_argument("--max-minutes", type=float, default=0, help="stop claiming/rendering before this many minutes")
     a = ap.parse_args()
+    if a.max_minutes:
+        DEADLINE = time.time() + a.max_minutes * 60
     if not APP_URL or not TOKEN:
         sys.exit("Set APP_URL and WORKER_TOKEN (see README).")
     os.makedirs(OUT, exist_ok=True)
@@ -340,6 +369,16 @@ def main():
         if job.get("film"):
             try:
                 render_film(job)
+            except Pause as p:
+                log("pausing:", p)
+                try:
+                    api("/api/worker/film", {"film_id": job["film"]["id"], "patch": {"status": "queued", "error": str(p)[:900]}})
+                except Exception:
+                    pass
+                if a.once or a.exit_when_empty or (DEADLINE and time.time() > DEADLINE - 12 * 60):
+                    return
+                time.sleep(int(os.environ.get("QUOTA_WAIT_SECONDS", "1800")))
+                continue
             except Exception as e:
                 traceback.print_exc()
                 try:
@@ -349,8 +388,11 @@ def main():
             if a.once:
                 return
             continue
-        if a.once:
+        if a.once or a.exit_when_empty:
             log("queue empty")
+            return
+        if DEADLINE and time.time() > DEADLINE - 12 * 60:
+            log("time limit reached")
             return
         try:
             api("/api/worker/heartbeat", {"worker": WORKER_ID, "info": info})

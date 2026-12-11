@@ -98,6 +98,10 @@ def make_keyframe(prompt: str, width: int, height: int, out_path: str, seed: int
 # ----------------------------------------------------------------------------------------
 # Base
 # ----------------------------------------------------------------------------------------
+class QuotaError(EngineError):
+    """The free ZeroGPU quota of this HF account (or IP) is used up for now."""
+
+
 class Engine:
     name = "base"
     native_audio = False
@@ -139,18 +143,33 @@ class SpaceEngine(Engine):
         raise NotImplementedError
 
     def generate(self, shot, width, height, out_path):
+        import concurrent.futures as cf
+
+        timeout = int(os.environ.get("SPACE_TIMEOUT", "900"))
+        pool = cf.ThreadPoolExecutor(max_workers=1)
         try:
             c = self.client()
-            res = self.call(c, shot, width, height)
+            fut = pool.submit(self.call, c, shot, width, height)
+            res = fut.result(timeout=timeout)
         except EngineError:
             raise
+        except cf.TimeoutError:
+            raise EngineError(f"{self.space}: no answer after {timeout}s (Space queue too long or Space asleep)")
         except Exception as e:
             msg = str(e)
-            if "ZeroGPU" in msg or "quota" in msg.lower():
-                msg = "HF ZeroGPU quota exhausted (add/refresh HF_TOKEN or wait): " + msg[:160]
+            if is_quota_error(msg):
+                raise QuotaError(f"{self.space}: HF ZeroGPU quota exhausted: {msg[:220]}")
             raise EngineError(f"{self.space}: {msg[:300]}")
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
         shutil.copy(_result_path(res), out_path)
         return out_path
+
+
+def is_quota_error(msg: str) -> bool:
+    m = msg.lower()
+    return ("zerogpu" in m and ("limit" in m or "quota" in m)) or "exceeded your gpu quota" in m or "gpu quota" in m \
+        or ("quota" in m and "exceeded" in m)
 
 
 def _file(path):

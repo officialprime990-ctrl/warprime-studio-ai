@@ -1,6 +1,7 @@
 import { db, json } from "@/lib/supabase";
 import { directNextPart } from "@/lib/director";
 import { insertFilm } from "@/lib/films";
+import { kickCloudWorker } from "@/lib/dispatch";
 
 export const maxDuration = 120;
 export const dynamic = "force-dynamic";
@@ -22,7 +23,8 @@ export async function POST(req) {
       startImageUrl: last?.last_frame_url || null, burnSubtitles: subtitles,
     });
     await s.from("studio_stories").update({ updated_at: new Date().toISOString() }).eq("id", storyId);
-    return json({ story, film });
+    const cloud = await kickCloudWorker("next 60s");
+    return json({ story, film, cloud });
   } catch (e) {
     return json({ error: e.message }, 500);
   }

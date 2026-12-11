@@ -64,3 +64,11 @@ label.chk { color: var(--muted); font-size: 14px; display: inline-flex; gap: 6px
 .parts button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
 .parts button.active { border-color: var(--gold); color: var(--gold); }
 footer { margin-top: 40px; color: var(--muted); font-size: 12px; text-align: center; }
+@media (max-width: 640px) {
+  header.top { flex-direction: column; align-items: flex-start; }
+  .brand { flex-direction: column; gap: 2px; }
+  .brand h1 { font-size: 19px; letter-spacing: 0.12em; }
+  header.top .row { gap: 6px; }
+  .pill { font-size: 11px; padding: 3px 8px; }
+  .btn { width: 100%; }
+}
